@@ -11,6 +11,10 @@ Naboot is an Android companion for managing an existing Windows on ARM installat
 | [tools](tools/) | APK rebuild script |
 | [download](download/) | Source for the private APK download page |
 
+## Update an installed copy
+
+See the [migration guide](MIGRATION.md) for the supported update path, APK checksum, and signing requirements.
+
 ## Build the Android APK
 
 The rebuild uses the native host, device artwork, and other bundled assets from an existing WOA Helper `1.5.0-nabu` APK (version code 52, package `chat.woahelper.nabu`). It also accepts a Naboot `1.5.1-nabu` APK (version code 53) for rebuilding. The Java helpers are partial sources for reference. The script carries forward the input APK’s compiled native host.
