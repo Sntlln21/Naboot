@@ -1,0 +1,15 @@
+*.apk
+*.apks
+*.aab
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+node_modules/
+__pycache__/
+build/
+dist/

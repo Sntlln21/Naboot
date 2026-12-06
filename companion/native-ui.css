@@ -1,0 +1,36 @@
+/* Android owns the system-bar and cutout insets; CSS uses the remaining viewport. */
+html{--system-bar-space:0px}
+#woa-ui [hidden]{display:none!important}
+#woa-ui .native-boot-files{grid-column:1/-1}
+#woa-ui .native-boot-files h2{margin:0 0 12px;font-size:11px}
+#woa-ui .native-boot-files .action-row>.svg-icon{width:18px;height:18px;flex:none;color:var(--muted)}
+#woa-ui .native-boot-files button:disabled{opacity:.55;cursor:default}
+#woa-ui .root-badge[data-root-access=checking]{color:var(--muted);background:var(--surface);border-color:var(--edge)}
+#woa-ui .root-badge[data-root-access=checking]::before{background:currentColor}
+
+/* Match the Android dialog's type, spacing, and action sizes in the WebView. */
+#woa-ui .dialog{font-family:Roboto,system-ui,sans-serif}
+#woa-ui .dialog p{line-height:1.5;white-space:pre-wrap}
+#woa-ui .dialog-buttons button{flex-basis:0;padding:8px 12px}
+@media(max-width:360px){
+  #woa-ui .dialog-buttons button{flex-basis:84px}
+}
+#woa-ui .suite-section{display:grid;min-width:0;gap:12px;margin-block:24px}
+#woa-ui .suite-entry{min-height:58px}
+#woa-ui .suite-panel{display:grid;gap:12px;max-height:min(54dvh,480px);overflow:auto;overscroll-behavior:contain;margin-block:12px}
+#woa-ui .suite-panel:empty{display:none}
+#woa-ui .suite-panel p{margin:0;overflow-wrap:anywhere}
+#woa-ui .suite-panel h3{font-size:.96rem;margin:0 0 4px;color:var(--ink)}
+#woa-ui .suite-card{border:1px solid var(--edge);border-radius:12px;padding:10px 12px}
+#woa-ui .suite-card p + p{margin-top:6px}
+#woa-ui .suite-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+#woa-ui .suite-actions[hidden]{display:none}
+#woa-ui .suite-panel button{min-height:44px}
+#woa-ui .suite-panel button[aria-pressed=true]{background:var(--surface);text-decoration:underline;text-underline-offset:4px}
+#woa-ui .suite-details{display:grid;grid-template-columns:minmax(6rem,auto) minmax(0,1fr);gap:5px 8px;margin:8px 0 0;font-size:.85rem}
+#woa-ui .suite-details dt{font-weight:650;color:var(--ink)}
+#woa-ui .suite-details dd{margin:0;overflow-wrap:anywhere}
+#woa-ui .dialog-extras input{min-height:44px;min-width:0;max-width:100%;padding:8px;border:1px solid var(--edge);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)}
+#woa-ui .suite-panel progress{width:100%;accent-color:var(--accent)}
+#woa-ui .suite-file{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;border-bottom:1px solid var(--edge);padding:4px 0}
+#woa-ui .suite-filename{flex:1 1 7rem;min-width:0;overflow-wrap:anywhere;text-align:start;color:var(--ink);font:inherit;background:none;border:0}

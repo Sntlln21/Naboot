@@ -1,0 +1,70 @@
+#woa-ui .system-health{min-width:0;margin:28px 0 0;scroll-margin-top:80px}
+#woa-ui .system-health > .section-heading{margin:0 0 14px}
+#woa-ui .system-health-card{background:var(--surface);border:1px solid var(--edge);border-radius:22px;padding:clamp(16px,4vw,30px)}
+#woa-ui .system-health-summary{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(12px,3vw,26px)}
+#woa-ui .system-health-copy{display:grid;gap:6px;min-width:0}
+#woa-ui .system-health h3{color:var(--ink);margin:0;font-size:1.25rem}
+#woa-ui p.system-health-muted{color:var(--muted);margin:0;line-height:1.55;overflow-wrap:anywhere}
+#woa-ui .system-health-feedback{font-size:.83rem}
+#woa-ui .system-health-run{min-height:48px;padding:8px 18px;max-width:100%;color:var(--on-accent);background:var(--accent);border:0;border-radius:999px;font:inherit;font-weight:750}
+#woa-ui .system-health-run:not(:disabled):hover{background:var(--accent-hover)}
+#woa-ui .system-health-run:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#woa-ui .system-health-run:disabled{opacity:.65}
+#woa-ui .system-health-pulse{position:relative;display:grid;width:clamp(66px,10vw,96px);aspect-ratio:1;place-items:center;color:var(--accent);font-size:1.125rem;font-weight:750;font-variant-numeric:tabular-nums}
+#woa-ui .system-health-icon svg{display:block;width:clamp(20px,3.2vw,29px);height:auto}
+#woa-ui .system-health-ring{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;fill:none;stroke-width:8}
+#woa-ui .system-health-track{stroke:color-mix(in srgb,var(--surface) 84%,var(--accent) 16%)}
+#woa-ui .system-health-fill{stroke:currentColor;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:var(--remaining,100);transition:stroke-dashoffset .18s ease}
+#woa-ui .system-health-pulse[aria-valuenow="0"] .system-health-fill{visibility:hidden}
+@media(forced-colors:none){
+  #woa-ui[data-material-colors] .system-health-fill{
+    stroke:url("#health-material-gradient") currentColor;
+  }
+  #woa-ui[data-material-colors] .system-health-shift{stop-color:var(--material-accent-shift)}
+  #woa-ui[data-material-colors] .system-health-pulse:is([aria-valuetext],.indeterminate){
+    border-radius:50%;
+    background:radial-gradient(circle,color-mix(in srgb,var(--material-accent-shift) 12%,transparent),transparent 72%);
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  #woa-ui[data-material-colors] .system-health-pulse.complete .system-health-complete{animation:none}
+  #woa-ui[data-material-colors] .system-health-pulse.complete .system-health-complete path{
+    stroke-dasharray:1;
+    animation:material-health-check 240ms 80ms cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes material-health-check{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}
+#woa-ui .system-health-chip{flex:none;max-width:44%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:0;padding:6px 10px;color:var(--muted);background:color-mix(in srgb,var(--surface) 87%,var(--ink) 13%);border-radius:20px;font-size:.8rem;font-weight:700}
+#woa-ui .system-health-chip[data-state=pass]{color:var(--success-ink);background:var(--success-fill)}
+#woa-ui .system-health-chip[data-state=warning]{color:var(--warning-ink);background:var(--warning-fill)}
+#woa-ui .system-health-chip[data-state=error]{color:var(--danger);background:var(--danger-fill)}
+#woa-ui .system-health-chip[data-state=sample]{color:var(--selection-ink);background:var(--selection-fill)}
+#woa-ui .system-health-results{margin:18px 0 0;padding:0;list-style:none}
+#woa-ui .system-health [hidden]{display:none}
+#woa-ui .system-health-row{display:grid;grid-template-rows:1fr;border-top:1px solid var(--edge);color:var(--ink)}
+#woa-ui .system-health-row-body{display:flex;min-height:0;overflow:hidden;align-items:center;justify-content:space-between;gap:12px}
+#woa-ui .system-health-row-body > div{min-width:0;padding-block:13px;overflow-wrap:anywhere}
+#woa-ui .system-health-row p{margin:4px 0 0;color:var(--muted)}
+@keyframes health-progress-spin{to{transform:rotate(360deg)}}
+@keyframes health-row-reveal{from{grid-template-rows:0fr;opacity:0}to{grid-template-rows:1fr;opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+  #woa-ui .system-health-pulse.indeterminate .system-health-ring{animation:health-progress-spin 950ms linear infinite}
+  #woa-ui .system-health-row{animation:health-row-reveal .22s ease-out both}
+}
+@media(max-width:580px){
+  #woa-ui .system-health-summary{grid-template-columns:auto minmax(0,1fr)}
+  #woa-ui .system-health-run{grid-column:2;justify-self:start}
+}
+
+#woa-ui .system-health-pulse > :is(.system-health-icon,.system-health-count){grid-area:1/1}
+#woa-ui .system-health-complete{opacity:0;transform:scale(.8)}
+#woa-ui .system-health-pulse.complete .system-health-count{opacity:0;transform:scale(.9)}
+#woa-ui .system-health-pulse.complete .system-health-complete{opacity:1;transform:none}
+@media(prefers-reduced-motion:no-preference){
+  #woa-ui .system-health-count{transition:opacity 130ms ease,transform 160ms ease}
+  #woa-ui .system-health-pulse.complete .system-health-complete{animation:health-checkmark 190ms 50ms ease-out both}
+  @keyframes health-checkmark{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+}
+@media(prefers-reduced-motion:reduce){
+  #woa-ui .system-health-fill{transition:none}
+}

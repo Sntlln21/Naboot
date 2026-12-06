@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="A resizable Naboot widget for the Xiaomi Pad 5.">
+  <title>Naboot Widget</title>
+  <script>
+    if (window.self !== window.top) document.documentElement.dataset.embedded = '';
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      --page: #f0f3f8;
+      --page-glow: #fbfcfe;
+      --surface: #fff;
+      --ink: #1a2330;
+      --muted: #596475;
+      --edge: #e3e8ef;
+      --primary: #1459cb;
+      --primary-hover: #104fbd;
+      --focus: #2870e5;
+      --blue-tint: #edf4ff;
+      --windows: #005fbe;
+      --android: #087642;
+      --mounted: #126951;
+      --mounted-tint: #dff4ec;
+      --widget-face: #f8f9fc;
+      --widget-rim: inset 0 1px 0 #fff;
+      --widget-shadow: 0 5px 12px -8px #2437492b, 0 28px 48px -24px #2338524f;
+      --drive-face: linear-gradient(150deg, #fff 32%, #f6faff 100%);
+      --card-shadow: 0 4px 8px -6px #2d405826, 0 12px 24px -15px #24374e36;
+      --resize-easing: cubic-bezier(.22, .72, .28, 1);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 50% 8%, var(--page-glow), var(--page) 74%);
+      color: var(--ink);
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, .size-picker select:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .icon { width: 22px; height: 22px; display: block; flex: none; fill: currentColor; }
+    .symbol-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .preview { max-width: 724px; padding: 34px 20px 24px; margin-inline: auto; }
+    .preview-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #397ff0, #1557c8);
+      box-shadow: 0 4px 8px #1257c431, inset 0 1px 0 #ffffff45;
+    }
+    .brand-mark img { width: 27px; height: 27px; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.25px; }
+    .size-picker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 4px 4px 12px;
+      border: 1px solid var(--edge);
+      border-radius: 13px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .size-picker select {
+      min-width: 67px;
+      min-height: 34px;
+      padding-inline: 9px 6px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue-tint);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    .stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      justify-items: center;
+      padding-block-start: 48px;
+    }
+    .stage::before {
+      position: absolute;
+      z-index: -1;
+      inset: 12px 0 -18px;
+      background-image: radial-gradient(circle, #668bbd72 1px, transparent 1px);
+      background-size: 18px 18px;
+      mask-image: radial-gradient(ellipse, #000 0%, transparent 75%);
+      content: "";
+      pointer-events: none;
+    }
+    .preview-note { margin: 25px 0 0; color: var(--muted); text-align: center; font-size: 12px; }
+
+    .widget-frame {
+      container: widget / size;
+      position: relative;
+      width: min(100%, var(--widget-width, 448px));
+      height: var(--widget-height, 448px);
+    }
+    .widget {
+      --widget-gap: 10px;
+      display: grid;
+      grid-template-rows: minmax(0, 1fr);
+      min-width: 0;
+      width: 100%;
+      height: 100%;
+      gap: var(--widget-gap);
+      padding: 13px;
+      border: 1px solid var(--edge);
+      border-radius: 28px;
+      background: var(--widget-face);
+      box-shadow: var(--widget-rim), var(--widget-shadow);
+    }
+    .device-overview {
+      --device-face: linear-gradient(125deg, #e6effc, #eff5fd 55%, #f9fbff);
+      --device-edge: #d7e3f2;
+      --device-ink: var(--ink);
+      --device-muted: #51657e;
+      --device-rim: #ffffffd9;
+      --device-halo: #83a6d334;
+      --device-ring: #789cc067;
+      --device-shadow: #27476752;
+      --platform-edge: #b8c9de;
+      --platform-face: linear-gradient(180deg, #eef4fc, #d8e3f1);
+      --platform-shadow: inset 0 1px 0 #ffffffb3, 0 2px 0 #b5c6db, 0 7px 10px -3px #3b5b854d;
+      display: none;
+      grid-template-columns: minmax(0, 1fr) minmax(68px, 33%);
+      grid-template-areas: "identity image" "specs image";
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 13px;
+      border: 1px solid var(--device-edge);
+      border-radius: 18px;
+      color: var(--device-ink);
+      background: var(--device-face);
+      box-shadow: inset 0 1px 0 var(--device-rim), var(--card-shadow);
+    }
+    .device-name { grid-area: identity; min-width: 0; }
+    .device-name h2 { margin: 0; font-size: 22px; line-height: 1.15; letter-spacing: -.75px; }
+    .device-caption { margin: 4px 0 0; font-size: 11px; line-height: 1.4; }
+    .device-caption, .specs dt { color: var(--device-muted); }
+    .device-image {
+      grid-area: image;
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      max-width: 128px;
+      aspect-ratio: 1;
+      justify-self: center;
+      align-self: center;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 50% 62%, var(--device-halo), transparent 72%);
+    }
+    .device-image::before, .device-image::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .device-image::before {
+      inset: 0;
+      border: 1px solid var(--device-ring);
+    }
+    .device-image::after {
+      inset: auto 7.5% 7.5%;
+      height: 9%;
+      border: 1px solid var(--platform-edge);
+      background: var(--platform-face);
+      box-shadow: var(--platform-shadow);
+    }
+    .device-image img {
+      display: block;
+      width: 92%;
+      height: auto;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 3px 4px var(--device-shadow));
+    }
+    .specs {
+      grid-area: specs;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, max-content));
+      gap: 8px 13px;
+      margin: 0;
+    }
+    .specs div { display: flex; min-width: 0; flex-direction: column-reverse; align-items: flex-start; gap: 2px; }
+    .specs dt { font-size: 10px; line-height: 1.2; }
+    .specs dd { margin: 0; font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+
+    .actions {
+      display: grid;
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: var(--widget-gap);
+      min-width: 0;
+    }
+    .action {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 9px;
+      border: 1px solid transparent;
+      border-radius: 15px;
+      color: white;
+      background: linear-gradient(164deg, #ffffff12, #ffffff00 62%), var(--primary);
+      box-shadow: inset 0 1px 0 #ffffff30, var(--card-shadow);
+      text-align: left;
+      transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    }
+    .action:hover { background-color: var(--primary-hover); }
+    .action:active {
+      transform: translateY(1px) scale(.99);
+      box-shadow: inset 0 1px 3px #12306344;
+    }
+    .action > span:last-child { font-size: 13px; font-weight: 700; line-height: 1.22; }
+    .action-icon {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #ffffff32;
+      box-shadow: inset 0 1px 0 #ffffff26;
+      color: inherit;
+    }
+    .action-icon .icon { width: 19px; height: 19px; }
+    .mount-icon, .mounted-icon {
+      grid-area: 1 / 1;
+      transition: opacity 150ms ease, transform 180ms ease;
+    }
+    .mounted-icon, [data-mount-feedback] .mount-icon { opacity: 0; transform: scale(.8); }
+    [data-mount-feedback] .mounted-icon { opacity: 1; transform: scale(1); }
+
+    .storage {
+      display: none;
+      grid-template-rows: auto repeat(2, minmax(min-content, 1fr));
+      gap: var(--widget-gap);
+      min-width: 0;
+    }
+    .storage h2 { margin: 0 2px; color: var(--ink); font-size: 13px; font-weight: 700; }
+    .drive {
+      display: grid;
+      align-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      background: var(--drive-face);
+      box-shadow: var(--card-shadow);
+    }
+    .drive-top, .drive-details { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+    .drive-top { min-height: 17px; }
+    .drive-top h3 { margin: 0; font-size: 12px; }
+    .drive-status {
+      padding: 2px 6px;
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--blue-tint);
+      font-size: 9px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    [data-mounted] .drive-status { color: var(--mounted); background: var(--mounted-tint); }
+    .drive-details { color: var(--muted); font-size: 11px; }
+    .drive-details span:first-child { font-variant-numeric: tabular-nums; }
+    .drive meter {
+      --drive-color: var(--windows);
+      display: block;
+      width: 100%;
+      height: 5px;
+      margin: 0;
+      border: 0;
+      background: var(--blue-tint);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .drive--android meter { --drive-color: var(--android); }
+    .drive meter::-webkit-meter-bar { background: var(--blue-tint); border: 0; border-radius: 999px; }
+    .drive meter::-webkit-meter-optimum-value { background: var(--drive-color); border-radius: 999px; }
+    .drive meter::-moz-meter-bar { background: var(--drive-color); border-radius: 999px; }
+
+    @container widget (min-width: 300px) {
+      .actions { grid-template: auto / repeat(2, minmax(0, 1fr)); }
+      .action { min-height: 58px; }
+    }
+    @container widget ((min-width: 200px) and (min-height: 300px)) or ((min-width: 320px) and (min-height: 216px)) {
+      .widget { grid-template-rows: minmax(0, 1fr) auto; }
+      .device-overview { display: grid; }
+    }
+    @container widget (width < 380px) {
+      .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @container widget (width < 300px) {
+      .device-overview {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        grid-template-areas: "identity" "image" "specs";
+        padding: 11px;
+      }
+      .device-image { max-width: min(132px, calc(100cqh - 316px)); }
+      .action { min-height: 52px; padding-inline: 10px; }
+    }
+    @container widget (min-width: 300px) and (min-height: 336px) {
+      .widget { grid-template-rows: auto auto minmax(0, 1fr); }
+      .storage { display: grid; }
+    }
+    @container widget (min-width: 300px) and ((height < 420px) or ((width < 360px) and (height < 448px))) {
+      .device-overview {
+        grid-template-columns: minmax(0, 1fr) clamp(58px, 23%, 96px);
+        padding: 8px;
+        gap: 6px;
+      }
+      .specs { grid-template-columns: repeat(4, minmax(0, max-content)); gap: 6px 8px; }
+      .specs dt { font-size: 9px; }
+    }
+    @container widget (min-width: 300px) and (height < 420px) {
+      .widget { --widget-gap: 8px; padding: 10px; }
+      .action { min-height: 46px; gap: 6px; padding: 5px 7px; }
+      .action > span:last-child { font-size: 12px; }
+      .action-icon { width: 27px; height: 27px; }
+      .drive { gap: 4px; padding-block: 4px; }
+    }
+    @container widget ((width < 300px) and (height < 420px)) or ((width < 360px) and (height < 260px)) {
+      .device-overview {
+        grid-template: "identity" auto "specs" auto / minmax(0, 1fr);
+        align-content: center;
+      }
+      .device-image { display: none; }
+    }
+    @container widget (width < 300px) and (height < 320px) {
+      .device-overview { padding: 8px; gap: 6px; }
+      .device-caption { font-size: 10px; }
+      .specs { row-gap: 6px; }
+      .specs dt { font-size: 9px; }
+    }
+    @container widget (300px <= width < 360px) and (height < 260px) {
+      .specs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    .notice {
+      position: absolute;
+      inset: auto 11px 9px;
+      z-index: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      color: var(--surface);
+      background: var(--ink);
+      box-shadow: 0 3px 10px #12274438;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.3;
+      pointer-events: none;
+    }
+    @container widget (height < 300px) {
+      .notice {
+        inset: 50% 18px auto;
+        transform: translateY(-50%);
+        padding: 6px;
+        font-size: 11px;
+      }
+    }
+    dialog {
+      width: min(calc(100% - 20px), 320px);
+      max-height: calc(100% - 20px);
+      padding: 17px;
+      border: 1px solid var(--edge);
+      border-radius: 19px;
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: var(--widget-shadow);
+    }
+    dialog::backdrop { background: #0c1f4270; }
+    dialog h2 { margin: 0; font-size: 17px; letter-spacing: -.35px; line-height: 1.25; }
+    dialog p { margin: 8px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    dialog form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+    dialog button {
+      min-height: 38px;
+      padding: 6px 11px;
+      border: 0;
+      border-radius: 9px;
+      color: var(--ink);
+      background: var(--blue-tint);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    dialog button[value="quickboot"] { color: white; background: var(--primary); }
+    html[data-embedded], html[data-embedded] body { margin: 0; width: 100%; height: 100%; min-height: 0; background: transparent; }
+    html[data-embedded] :is(.preview, .stage) { width: 100%; height: 100%; max-width: none; padding: 0; }
+    html[data-embedded] .stage { grid-template-rows: minmax(0, 1fr); }
+    html[data-embedded] .widget-frame { width: min(100%, 448px); height: min(100%, 448px); }
+    html[data-embedded] :is(.preview-bar, .preview-note, .stage::before) { display: none; }
+    html[data-embedded] .widget { box-shadow: var(--widget-rim); }
+    @media (max-width: 420px) {
+      .preview { padding-block-start: 20px; }
+      .stage { padding-block-start: 29px; }
+    }
+    @media (width < 360px) {
+      .preview { padding-inline: 10px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .widget-frame {
+        --resize-time: 330ms;
+        transition: width var(--resize-time) var(--resize-easing), height var(--resize-time) var(--resize-easing);
+      }
+      .device-overview, .storage { animation: reveal-panel 245ms var(--resize-easing) backwards; }
+      .storage { animation-delay: 30ms; }
+      @keyframes reveal-panel {
+        from { opacity: 0; transform: translateY(7px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .action, .mount-icon, .mounted-icon { transition: none; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --page: #121a27;
+        --page-glow: #202e43;
+        --surface: #222e40;
+        --ink: #f0f5ff;
+        --muted: #b4c2d9;
+        --edge: #35445b;
+        --primary: #205fca;
+        --primary-hover: #286dd9;
+        --focus: #9cc4ff;
+        --blue-tint: #263956;
+        --windows: #83baff;
+        --android: #72e4a0;
+        --mounted: #a5e4cc;
+        --mounted-tint: #1a463d;
+        --widget-face: #192333;
+        --widget-rim: inset 0 1px 0 #9fb2d52a;
+        --widget-shadow: 0 5px 12px -8px #0007, 0 28px 48px -24px #050a15b3;
+        --drive-face: linear-gradient(150deg, #253551, #1b2941);
+        --card-shadow: 0 4px 8px -6px #0005, 0 12px 24px -15px #050a1570;
+      }
+      .device-overview {
+        --device-face: linear-gradient(125deg, #203959, #1d334f 55%, #1a2c44);
+        --device-edge: #344d6b;
+        --device-ink: #f4f8ff;
+        --device-muted: #becfe3;
+        --device-rim: #abc7e921;
+        --device-halo: #2e54752b;
+        --device-ring: #789cbe38;
+        --device-shadow: #0d182b73;
+        --platform-edge: #4b6480;
+        --platform-face: linear-gradient(180deg, #3b526e, #2a4059);
+        --platform-shadow: inset 0 1px 0 #c1d8f01c, 0 2px 0 #182b40, 0 7px 10px -3px #0a172a9c;
+      }
+    }
+  </style>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="fluent-windows-regular" viewbox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5"/><rect x="13.5" y="3" width="7.5" height="7.5"/><rect x="3" y="13.5" width="7.5" height="7.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5"/></g></symbol>
+    <symbol id="fluent-storage-regular" viewbox="0 0 24 24"><path d="M5.42 5.27A2.3 2.3 0 0 1 7.44 4h9.12c.86 0 1.65.5 2.02 1.27l3.1 6.39q.31.67.32 1.41v3.68c0 1.24-1 2.25-2.25 2.25H4.25C3.01 19 2 18 2 16.75v-3.68q0-.74.32-1.41zm11.81.65a.8.8 0 0 0-.67-.42H7.44a.8.8 0 0 0-.67.42L4.3 11h15.38zM3.5 13.25v3.5c0 .41.34.75.75.75h15.5c.41 0 .75-.34.75-.75v-3.5a.75.75 0 0 0-.75-.75H4.25a.75.75 0 0 0-.75.75M18 16a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/></symbol>
+    <symbol id="fluent-check-regular" viewbox="0 0 24 24"><path d="M4.53 12.97a.75.75 0 0 0-1.06 1.06l4.5 4.5c.3.3.77.3 1.06 0l11-11a.75.75 0 0 0-1.06-1.06L8.5 16.94z"/></symbol>
+  </svg>
+
+  <main class="preview">
+    <header class="preview-bar">
+      <div class="brand">
+        <span class="brand-mark"><img src="__NABOOT_MARK__" width="23" height="23" alt=""></span>
+        <h1>Naboot</h1>
+      </div>
+      <label class="size-picker">
+        <span>Widget size</span>
+        <select id="widget-size">
+          <option value="2x2">2×2</option>
+          <option value="2x3">2×3</option>
+          <option value="2x4">2×4</option>
+          <option value="3x2">3×2</option>
+          <option value="3x3">3×3</option>
+          <option value="3x4">3×4</option>
+          <option value="4x2">4×2</option>
+          <option value="4x3">4×3</option>
+          <option value="4x4" selected>4×4</option>
+        </select>
+      </label>
+      <label class="size-picker"><span>Confirm widget QuickBoot</span><input type="checkbox" id="confirm-widget-boot"></label>
+    </header>
+
+    <div class="stage">
+      <div class="widget-frame">
+        <section class="widget" aria-label="Naboot widget" aria-describedby="sample-note">
+          <section class="device-overview" aria-labelledby="device-heading">
+            <div class="device-name">
+              <h2 id="device-heading">Xiaomi Pad 5</h2>
+              <p class="device-caption">Windows on ARM · Snapdragon 860</p>
+            </div>
+            <div class="device-image"><img src="__DEVICE_ART__" width="124" height="124" alt=""></div>
+            <dl class="specs">
+              <div><dt>RAM</dt><dd>6 GB</dd></div>
+              <div><dt>Display</dt><dd>120 Hz</dd></div>
+              <div><dt>Boot slot</dt><dd>A</dd></div>
+              <div><dt>Architecture</dt><dd>ARM64</dd></div>
+            </dl>
+          </section>
+
+          <div class="actions">
+            <button type="button" class="action" id="quickboot" aria-haspopup="dialog">
+              <span class="action-icon" aria-hidden="true"><svg class="icon"><use href="#fluent-windows-regular"/></svg></span>
+              <span>Quickboot to Windows</span>
+            </button>
+            <button type="button" class="action" id="mount">
+              <span class="action-icon" aria-hidden="true">
+                <svg class="icon mount-icon"><use href="#fluent-storage-regular"/></svg>
+                <svg class="icon mounted-icon"><use href="#fluent-check-regular"/></svg>
+              </span>
+              <span id="mount-label">Mount Windows Storage</span>
+            </button>
+          </div>
+
+          <section class="storage" aria-labelledby="storage-heading">
+            <h2 id="storage-heading">Storage details</h2>
+            <article class="drive drive--android">
+              <div class="drive-top"><h3>Android</h3></div>
+              <meter aria-label="Android storage used in gigabytes" min="0" max="132.5" value="113.9"></meter>
+              <div class="drive-details"><span>113.9 GB of 132.5 GB</span><span>18.6 GB free</span></div>
+            </article>
+            <article class="drive">
+              <div class="drive-top"><h3>Windows</h3><span class="drive-status" id="mount-status">Not mounted</span></div>
+              <meter aria-label="Windows storage used in gigabytes" min="0" max="128" value="78.2"></meter>
+              <div class="drive-details"><span>78.2 GB of 128 GB</span><span>49.8 GB free</span></div>
+            </article>
+          </section>
+        </section>
+
+        <div class="notice" id="notice" aria-hidden="true" hidden></div>
+        <div class="sr-only" id="announcement" role="status"></div>
+      </div>
+    </div>
+    <p class="preview-note" id="sample-note">Sample data · Device actions are simulated</p>
+  </main>
+
+  <dialog id="quickboot-dialog" aria-labelledby="quickboot-heading" aria-describedby="quickboot-description">
+    <h2 id="quickboot-heading">Quickboot to Windows?</h2>
+    <p id="quickboot-description">Confirm a simulated reboot into Windows on the sample Xiaomi Pad 5.</p>
+    <form method="dialog">
+      <button value="cancel">Cancel</button>
+      <button value="quickboot">Simulate Quickboot</button>
+    </form>
+  </dialog>
+
+  <script>
+    const cellSize = 112;
+    const frame = document.querySelector('.widget-frame');
+    const picker = document.querySelector('#widget-size');
+    const sizes = Array.from(picker.options, option => option.value);
+    const quickboot = document.querySelector('#quickboot');
+    const dialog = document.querySelector('#quickboot-dialog');
+    const mount = document.querySelector('#mount');
+    const mountLabel = document.querySelector('#mount-label');
+    const mountStatus = document.querySelector('#mount-status');
+    const notice = document.querySelector('#notice');
+    const announcement = document.querySelector('#announcement');
+    let mounted = false;
+    let noticeTimer;
+    let mountFeedbackTimer;
+
+    function setSize(size) {
+      if (frame.dataset.size === size) return;
+      const [columns, rows] = size.split('x').map(Number);
+      frame.dataset.size = size;
+      frame.style.setProperty('--widget-width', columns * cellSize + 'px');
+      frame.style.setProperty('--widget-height', rows * cellSize + 'px');
+      picker.value = size;
+    }
+
+    if (!document.documentElement.hasAttribute('data-embedded')) {
+      const initialSize = new URLSearchParams(location.search).get('size');
+      setSize(sizes.includes(initialSize) ? initialSize : '4x4');
+      picker.addEventListener('change', () => setSize(picker.value));
+    }
+
+    function showNotice(message) {
+      clearTimeout(noticeTimer);
+      announcement.textContent = message;
+      notice.textContent = message;
+      notice.hidden = false;
+      noticeTimer = setTimeout(() => {
+        notice.hidden = true;
+        announcement.textContent = '';
+      }, 2400);
+    }
+
+    mount.addEventListener('click', () => {
+      mounted = !mounted;
+      frame.toggleAttribute('data-mounted', mounted);
+      mountLabel.textContent = mounted ? 'Unmount Windows Storage' : 'Mount Windows Storage';
+      mountStatus.textContent = mounted ? 'Mounted · Read-only' : 'Not mounted';
+      clearTimeout(mountFeedbackTimer);
+      mount.toggleAttribute('data-mount-feedback', mounted);
+      if (mounted) {
+        mountFeedbackTimer = setTimeout(() => mount.removeAttribute('data-mount-feedback'), 1000);
+      }
+      clearTimeout(noticeTimer);
+      notice.hidden = true;
+      announcement.textContent = mounted ? 'Sample Windows storage mounted.' : 'Sample Windows storage unmounted.';
+    });
+
+    quickboot.addEventListener('click', () => {
+      if (document.querySelector('#confirm-widget-boot').checked) {
+        dialog.returnValue = '';
+        dialog.showModal();
+      } else showNotice('Sample Quickboot started.');
+    });
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue === 'quickboot') showNotice('Sample Quickboot confirmed.');
+    });
+  </script>
+</body>
+</html>

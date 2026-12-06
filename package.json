@@ -1,0 +1,7 @@
+{
+  "name": "naboot-build",
+  "private": true,
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
