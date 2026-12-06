@@ -9,6 +9,7 @@ Naboot is an Android companion for managing an existing Windows on ARM installat
 | [android/native-reference](android/native-reference/) | Available Java helper sources for reviewing native behavior |
 | [widget](widget/) | Widget layout template, logo, and Android widget renderer |
 | [tools](tools/) | APK rebuild script |
+| [download](download/) | Source for the private APK download page |
 
 ## Build the Android APK
 
@@ -25,6 +26,10 @@ python3 tools/rebuild.py \
 ```
 
 Supply `--keystore /path/to/your-keystore.p12` and use a signed output filename to build an installable APK. The signer prompts for credentials or reads `NABOOT_KEYSTORE_PASSWORD` and `NABOOT_KEY_PASSWORD` from the environment. Android requires the same signing certificate to install an update over an existing copy. Keep keystores and credentials private.
+
+## Host the download page
+
+Place `download/index.html` and the signed `naboot-1.5.1-device-test.apk` in the same directory on a private host. The download button resolves relative to the page so it works at the site root or under a path. The page displays the SHA-256 checksum of the original signed test build.
 
 ## License and credits
 
