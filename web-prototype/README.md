@@ -27,6 +27,6 @@ Open [Device](http://127.0.0.1:4361/preview/) or the [widget](http://127.0.0.1:4
 - The dashboard uses `worker/hardware-dashboard.js` and its stylesheet. The base page is `worker/preview.html`.
 - Run `node --test web-prototype/test.mjs` to rebuild both pages, parse their scripts and check the sample model.
 
-The build writes self-contained HTML under `web-prototype/dist/`. Edit source files only. The public prototype omits the workspace deployment configuration, APK hosting and upload handlers. GitHub changes do not automatically update the [Android companion](../companion/) or the workspace preview.
+The build writes self-contained HTML under `web-prototype/dist/`. Edit source files only. The public prototype omits the workspace deployment configuration, APK hosting and upload handlers. After a successful build, changes under this folder on `main` update the existing workspace preview. The workspace applies its own frame styles. The [Android companion](../companion/) is built separately.
 
 See [contribution guidelines](../CONTRIBUTING.md) and [third-party notices](../companion/THIRD_PARTY_NOTICES.md).

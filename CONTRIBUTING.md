@@ -39,4 +39,10 @@ Open a pull request with **Sntlln21/Naboot → develop** as its base. Include wh
 
 ## Workspace testing
 
-Workspace members can continue using the existing NABOOT preview link. A GitHub merge does not deploy it. To publish a reviewed UI revision, a maintainer copies the changed prototype UI files into the corresponding Sites worker files, checks the app and widget previews, and publishes through the existing Sites project. Keep its deployment configuration and APK routes in place.
+Updates under `web-prototype/` on `main` trigger [Build NABOOT preview](https://github.com/Sntlln21/Naboot/actions/workflows/preview.yml). The job runs the tests and publishes both HTML pages together as `bundle.json` on the generated `preview-build` branch. Do not edit that branch by hand. A failed build leaves the previous bundle in place.
+
+After the run succeeds, reopen or refresh the existing workspace preview. It checks for a newer build on requests, with a 60-second cache. Check `/preview/status.json` on the same host for the GitHub revision in use. If GitHub is unavailable the site can serve its last cached copy or its bundled fallback.
+
+Review every change before merging. The generated UI runs in the workspace browser. Keep deployment configuration, workspace-specific frame styles and APK routes in Sites. The local build omits the workspace style layer. Share the testing URL through the team’s private channel.
+
+To undo a regression, revert the relevant UI change on `main` through a pull request. To retry without changing code, run the workflow manually on `main`.
