@@ -1,0 +1,328 @@
+/* Keep the simulation notice and the page controls clear of the scroll area. */
+html {scroll-padding-block:6rem 7rem}
+#woa-ui main.content::before {content:none}
+#woa-ui .topbar {background:var(--header);padding-top:env(safe-area-inset-top)}
+#woa-ui .top-inner {
+  max-width:74rem;min-height:4.5rem;padding-block:.5rem;
+  gap:.75rem;padding-inline:max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right))
+}
+#woa-ui .brand-copy {max-width:none;gap:.12rem;text-align:start}
+#woa-ui .brand-copy strong {font-size:1.08rem;letter-spacing:-.025em}
+#woa-ui .brand-copy .demo-note {font-size:.76rem;line-height:1.25;color:var(--muted);font-weight:500}
+#woa-ui .brand-button {gap:.65rem}
+#woa-ui .logo {width:2.48rem;height:2.48rem;border-radius:.74rem}
+#woa-ui .root-badge {max-width:none;font-size:.81rem;padding:.58rem .8rem;cursor:pointer}
+#woa-ui .root-badge:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+#woa-ui main.content {max-width:72rem;padding-block-start:clamp(.9rem,2.1vw,1.65rem)}
+@media(max-width:43rem) {
+  #woa-ui .top-inner {gap:.38rem;min-height:4rem;padding-inline:.875rem}
+  #woa-ui .brand-button {gap:.48rem}
+  #woa-ui .brand-copy strong {font-size:1rem}
+  #woa-ui .brand-copy .demo-note {font-size:.75rem}
+  #woa-ui .root-badge {padding:.58rem .6rem;font-size:.75rem;flex-shrink:0}
+  #woa-ui .logo {width:2.2rem;height:2.2rem}
+  #woa-ui main.content {padding-inline:.875rem}
+}
+@media(max-width:20rem) {
+  #woa-ui .brand-button .logo {display:none}
+  #woa-ui .top-inner {gap:.2rem;padding-inline:.35rem .6rem}
+}
+
+/* Device information and recovery actions */
+#woa-ui[data-multiboot] .device-card {
+  background:var(--surface);overflow:hidden;border-radius:1.55rem;
+  border:1px solid var(--edge);box-shadow:0 3px 10px rgb(20 46 82 / .05)
+}
+#woa-ui[data-multiboot] .device-layout {
+  position:relative;isolation:isolate;overflow:hidden;grid-template-columns:minmax(0,1fr) minmax(0,32%);
+  padding:clamp(1rem,2.45vw,1.9rem);gap:0 1rem;
+  background:linear-gradient(110deg,var(--surface) 0%,color-mix(in srgb,var(--surface) 50%,var(--accent-soft)) 54%,color-mix(in srgb,var(--accent) 23%,var(--surface)) 100%)
+}
+#woa-ui .device-details {position:relative;z-index:1}
+#woa-ui[data-multiboot] .device-visual::before {
+  width:min(95%,17rem);background:color-mix(in srgb,var(--surface) 33%,transparent);
+  border-color:color-mix(in srgb,var(--surface) 58%,transparent);
+  box-shadow:0 0 0 2rem color-mix(in srgb,var(--surface) 16%,transparent),
+    0 0 0 4.25rem color-mix(in srgb,var(--surface) 13%,transparent)
+}
+#woa-ui[data-multiboot] .device-stage {width:min(97%,15.5rem)}
+#woa-ui .device-photo {filter:drop-shadow(0 .7rem .85rem rgb(12 32 70 / .21))}
+#woa-ui .device-card .eyebrow {font-size:.76rem;color:var(--accent);letter-spacing:.09em;font-weight:750}
+#woa-ui .device-labels {gap:.48rem .82rem}
+#woa-ui .mb-device-readout {margin:0}
+#woa-ui .mb-device-readout .mb-badge {font-size:.8rem;padding:.25rem .65rem}
+#woa-ui .device-card h1 {font-size:clamp(1.7rem,3.35vw,2.55rem);line-height:1.15;margin:.65rem 0 .32rem;letter-spacing:-.04em}
+#woa-ui .device-card .device-caption {font-size:.96rem;line-height:1.4}
+#woa-ui[data-multiboot] .device-stats {margin-block-start:1.15rem}
+#woa-ui[data-multiboot] .stats-right {grid-template-columns:.82fr 1.19fr .8fr 1fr;gap:.75rem}
+#woa-ui .mini-stat {padding:0;border-bottom:0}
+#woa-ui .mini-stat dt {font-size:.84rem;margin:0 0 .18rem;font-weight:500}
+#woa-ui .mini-stat dd {font-size:1.08rem;font-weight:675;letter-spacing:-.02em}
+#woa-ui[data-multiboot] .device-backup {
+  justify-content:flex-start;gap:.45rem;width:fit-content;max-width:100%;border-radius:.85rem;
+  padding:.5rem .8rem;margin-block-start:1.15rem;
+  background:var(--surface);color:var(--accent);border:1px solid var(--strongedge);
+  min-height:2.75rem;font-size:.875rem
+}
+#woa-ui .device-backup>span:first-of-type {flex:none}
+#woa-ui .device-backup>svg:first-child {width:1.2rem;height:1.2rem}
+#woa-ui .device-backup .device-backup-date {
+  color:var(--muted);font-weight:500;margin:0;padding-inline-start:.55rem;border-inline-start:1px solid var(--strongedge)
+}
+#woa-ui .device-backup:hover {background:var(--hover);border-color:var(--accent)}
+#woa-ui .mb-device-systems>summary {min-height:3.5rem;padding-inline:clamp(1rem,2.45vw,1.9rem)}
+#woa-ui .mb-device-systems>summary strong {font-size:1rem}
+#woa-ui .mb-system-count {font-size:.88rem}
+@container(max-width:48rem) {
+  #woa-ui[data-multiboot] .stats-right {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.75rem}
+}
+@container(max-width:34rem) {
+  #woa-ui[data-multiboot] .device-layout {
+    grid-template-areas:"identity visual" "stats stats" "backup backup";
+    grid-template-columns:minmax(0,1fr) minmax(0,34%);gap:.1rem .35rem;padding:.95rem
+  }
+  #woa-ui .device-labels {display:contents}
+  #woa-ui .device-identity {display:flex;flex-direction:column;align-items:start;z-index:1}
+  #woa-ui .mb-device-readout {order:2;margin-top:.55rem}
+  #woa-ui .device-card h1 {font-size:clamp(1.35rem,7.4cqw,1.95rem);margin:.35rem 0 .25rem}
+  #woa-ui .device-card .device-caption {font-size:.835rem}
+  #woa-ui .device-card .eyebrow {font-size:.72rem}
+  #woa-ui[data-multiboot] .device-stage {width:110%;max-width:110%}
+  #woa-ui[data-multiboot] .device-visual::before {width:105%;box-shadow:0 0 0 .8rem color-mix(in srgb,var(--surface) 20%,transparent)}
+  #woa-ui[data-multiboot] .device-stats {margin-top:1rem}
+  #woa-ui .mini-stat dd {font-size:1rem}
+  #woa-ui .mini-stat dt {font-size:.8rem;margin-bottom:.05rem}
+  #woa-ui[data-multiboot] .device-backup {width:100%;margin-block-start:.9rem;padding:.5rem;gap:.33rem;font-size:.82rem;z-index:1}
+  #woa-ui .device-backup>span:first-of-type {flex:1 1 auto;text-align:start}
+  #woa-ui .device-backup .device-backup-date {border:0;padding:0}
+  #woa-ui .mb-device-systems>summary {min-height:3.18rem}
+  #woa-ui .mb-device-systems>summary strong {font-size:.94rem}
+  #woa-ui .mb-system-count {font-size:.82rem}
+}
+/* Vitals overview */
+#woa-ui .hw-dashboard {margin-top:1.5rem;gap:1rem}
+#woa-ui .hw-sample-actions {margin:0;gap:.5rem;align-items:center}
+#woa-ui .hw-sample-actions h2 {font-size:1.42rem;font-weight:720;letter-spacing:-.03em;margin:0 auto 0 0;margin-inline:0 auto}
+#woa-ui .hw-sample-actions button {border-radius:.9rem;min-height:2.75rem}
+#woa-ui .hw-health-link {color:var(--accent);background:transparent}
+#woa-ui .hw-health-link svg {height:1.3rem;width:1.3rem}
+
+#woa-ui [data-hardware=thermals] {--metric-color:light-dark(#b35413,#ffb477)}
+#woa-ui [data-hardware=memory] {--metric-color:light-dark(#7544be,#ccb2ff)}
+#woa-ui [data-hardware=storage] {--metric-color:light-dark(#007669,#63dbc6)}
+#woa-ui .hw-card .mb-icon-tile {
+  background:var(--iconbg);
+  color:var(--metric-color,var(--accent));width:2.6rem;height:2.6rem;border-radius:.85rem
+}
+#woa-ui .device-backup>svg:last-child:dir(rtl) {scale:-1 1}
+#woa-ui :is(.hw-card,.mb-health):focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+#woa-ui .hw-battery {padding:clamp(1rem,2vw,1.5rem)}
+#woa-ui .hw-battery .hw-label .mb-icon-tile {background:var(--iconbg);color:var(--success-ink)}
+#woa-ui .hw-card .hw-label,#woa-ui .hw-battery h3 {font-size:1.06rem}
+#woa-ui .hw-dashboard :is(.hw-caption,.hw-usage-row>div,.mb-details>div) {font-size:.9rem}
+#woa-ui .mb-health-ring.needs-review {color:var(--warning-ink);background:var(--warning-fill)}
+#woa-ui .mb-health-review .mb-link {padding-inline:0}
+#woa-ui .mb-health-review .mb-link:hover {text-decoration:underline}
+#woa-ui .hw-cpu-clusters .hw-usage-row>div {flex-direction:column;font-size:.85rem;gap:.16rem}
+#woa-ui .hw-cpu-clusters .hw-usage-row {align-content:space-between}
+#woa-ui .hw-cpu-clusters .hw-usage-row span {max-width:100%}
+#woa-ui .hw-card {container-type:inline-size}
+@container(max-width:19rem) {
+  #woa-ui .hw-cpu-clusters {grid-template-columns:1fr}
+  #woa-ui .hw-cpu-clusters .hw-usage-row>div {flex-direction:row}
+}
+#woa-ui .page .section-heading {font-size:.875rem;letter-spacing:.015em;text-transform:none;color:var(--muted)}
+#woa-ui .setting-copy strong,#woa-ui .row-copy strong {font-size:1rem}
+#woa-ui .setting-copy small,#woa-ui .row-copy small,#woa-ui .mb-row-copy small {font-size:.875rem}
+#woa-ui .page .mb-button {min-height:2.75rem}
+
+/* OS identity colors are restricted to glyphs. */
+#woa-ui [data-os=android] {--os-hue:light-dark(#128249,#62e799)}
+#woa-ui [data-os=windows] {--os-hue:light-dark(#0078d4,#65bdff)}
+#woa-ui [data-os=linux] {--os-hue:light-dark(#d7570b,#ff994c)}
+#woa-ui [data-os=googlebook] {--os-hue:light-dark(#008780,#49ded6)}
+#woa-ui [data-os=hakios] {--os-hue:light-dark(#626269,#c0c1c5)}
+#woa-ui .mb-usage-meter.nb-no-reading {
+  background:repeating-linear-gradient(120deg,var(--iconbg) 0 4px,color-mix(in srgb,var(--muted) 35%,var(--surface)) 4px 6px)
+}
+#woa-ui .mb-catalog-links a.nb-distribution {padding-block:.65rem;color:var(--ink);gap:.85rem}
+#woa-ui .nb-distribution span {flex:1}
+#woa-ui .nb-distribution small {display:block;font-weight:400;margin-top:.18rem;color:var(--muted);font-size:.8rem}
+#woa-ui .mb-catalog-links .nb-distribution svg:first-child {width:1.6rem;height:1.6rem;color:var(--os-hue)}
+#woa-ui .mb-catalog-links .nb-distribution svg:last-child {color:var(--muted)}
+#woa-ui svg[data-os],#woa-ui #page-tools section[data-os] .mb-icon-tile svg {color:var(--os-hue)}
+#woa-ui .mb-icon-tile[data-os] svg {width:1.48rem;height:1.48rem}
+#woa-ui #page-tools section[data-os] .section-heading {
+  color:var(--ink);display:flex;gap:.6rem;align-items:center;font-size:1rem
+}
+#woa-ui .brand-copy strong {letter-spacing:.075em;font-weight:800}
+#woa-ui .nb-picker {display:grid;gap:.32rem;margin-block:.8rem .15rem}
+#woa-ui .dialog:has(.nb-picker) {display:flex;flex-direction:column;max-height:calc(100dvh - 2rem)}
+#woa-ui .dialog:has(.nb-picker)>* {flex:none}
+#woa-ui .dialog:has(.nb-picker) .dialog-extras {
+  min-height:4rem;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  padding-inline:.22rem;margin-inline:-.22rem
+}
+@media(max-height:47rem) {
+  #woa-ui .nb-picker .nb-option {padding-block:.32rem}
+  #woa-ui .dialog:has(.nb-picker) {padding-block:1rem}
+  #woa-ui .dialog:has(.nb-picker) .dialog-buttons {margin-top:.75rem}
+}
+#woa-ui .nb-option {
+  display:flex;align-items:center;gap:.68rem;padding:.5rem .65rem;cursor:pointer;
+  border-radius:.9rem;border:1px solid var(--edge);min-width:0;color:var(--ink)
+}
+#woa-ui .nb-option:has(input:checked) {background:var(--hover);border-color:var(--strongedge)}
+#woa-ui .nb-option:has(input:disabled) {cursor:default}
+#woa-ui .nb-option:focus-within {outline:2px solid var(--accent)}
+#woa-ui .nb-option input {width:1.25rem;height:1.25rem;flex:none;accent-color:var(--accent);cursor:inherit}
+#woa-ui .nb-option .mb-row-copy {gap:.1rem;text-align:start}
+#woa-ui .nb-option .mb-row-copy small {font-size:.81rem}
+#woa-ui .nb-picker .mb-hint {margin:.4rem 0 0}
+#woa-ui .mb-device-systems .mb-dropdown {max-width:100%;overflow-wrap:anywhere}
+#woa-ui .mb-banner .mb-actions {min-width:0}
+#woa-ui .device-stage::after {
+  content:"";position:absolute;z-index:2;inset:12.3% 18.2% 12% 32.3%;
+  border-radius:3% / 2%;pointer-events:none;background:#000
+}
+
+/* Expanded readings */
+#woa-ui .hw-heading {margin-inline-end:auto;display:grid;gap:.15rem}
+#woa-ui .hw-timestamp {font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#woa-ui .hw-reading-controls,#woa-ui .hw-reading-mode {display:flex;align-items:center;gap:.55rem}
+#woa-ui .hw-reading-mode {gap:.16rem;padding:.22rem;border-radius:1rem;background:var(--iconbg)}
+#woa-ui .hw-reading-mode .mb-button {min-height:2.45rem;background:transparent;padding:.4rem 1.12rem;border-radius:.8rem;color:var(--muted)}
+#woa-ui .hw-reading-mode .mb-button[aria-pressed=true] {background:var(--surface);color:var(--accent);box-shadow:0 1px 4px #0002}
+#woa-ui .hw-card-head {display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-block-end:.4rem}
+#woa-ui .hw-card-head>div:first-child {min-width:0}
+#woa-ui .hw-card-head .hw-value {display:block;margin-block:.65rem .16rem;font-size:clamp(1.15rem,5.6cqw,1.6rem)}
+#woa-ui .hw-dial {
+  --track:color-mix(in srgb,var(--dial-color) 14%,var(--surface));
+  --dial-color:var(--accent);
+  --weight:10%;
+  width:clamp(4.5rem,22cqw,6.4rem);aspect-ratio:1;position:relative;flex:none;
+  display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--dial-color) var(--percent),var(--track) 0);
+  font-variant-numeric:tabular-nums;isolation:isolate
+}
+#woa-ui .hw-dial::before {content:"";position:absolute;inset:var(--weight);background:var(--surface);border-radius:50%;z-index:-1}
+#woa-ui .hw-dial strong {font-weight:740;letter-spacing:-.035em;font-size:clamp(1.1rem,5cqw,1.45rem)}
+#woa-ui .hw-battery-reading {display:grid;gap:.8rem;align-content:center;container-type:inline-size}
+#woa-ui .hw-battery-main {display:flex;align-items:center;gap:clamp(.75rem,5cqw,2rem)}
+#woa-ui .hw-battery-copy {flex:1;min-width:0}
+#woa-ui .hw-battery .hw-dial {width:clamp(5.6rem,31cqw,9.8rem);--weight:8.5%}
+#woa-ui .hw-battery .hw-dial strong {font-size:clamp(1.45rem,8cqw,2.5rem)}
+#woa-ui .hw-battery-status {color:var(--ink);font-weight:650;font-size:1rem}
+#woa-ui .hw-battery-report {margin:0}
+#woa-ui .hw-battery .mb-details>div {gap:.3rem}
+@container(max-width:21rem) {
+  #woa-ui .hw-battery-main .hw-battery-status {font-size:.9rem}
+  #woa-ui .hw-battery-main .mb-details>div {font-size:.84rem}
+}
+#woa-ui .hw-card-body .hw-trend svg {height:5.8rem}
+@container(max-width:18rem) {
+  #woa-ui .hw-battery-main {flex-direction:column}
+  #woa-ui .hw-battery-copy {width:100%}
+}
+@media(max-width:43rem) {
+  #woa-ui .hw-dashboard {margin-top:1.2rem;gap:.75rem}
+  #woa-ui .hw-sample-actions h2 {font-size:1.24rem}
+  #woa-ui .hw-reading-controls {width:100%;justify-content:space-between}
+  #woa-ui .hw-reading-mode {flex:1}
+  #woa-ui .hw-reading-mode .mb-button {flex:1;min-height:2.75rem;padding:.4rem .5rem}
+  #woa-ui .hw-sample-actions .hw-refresh {padding-inline:.75rem;gap:.3rem}
+  #woa-ui .hw-sample-actions .hw-health-link {padding:.3rem;font-size:.83rem}
+  #woa-ui .mb-device-systems .mb-section-tools {align-items:stretch}
+  #woa-ui .mb-device-systems .mb-actions {gap:.3rem}
+  #woa-ui .mb-device-systems .mb-actions button {padding-inline:.52rem;font-size:.83rem}
+}
+
+/* The orbit follows the reference's five equally spaced positions. */
+#woa-ui .nb-selector {
+  display:flex;flex-direction:column;align-items:center;overflow:visible;position:relative;
+  padding:.45rem .5rem .8rem;background:var(--surface)
+}
+#woa-ui .nb-orbit {
+  flex:none;width:min(100%,clamp(23rem,56dvh,37rem));aspect-ratio:1;
+  position:relative;isolation:isolate;container-type:inline-size;
+  background:radial-gradient(closest-side at 50% 49%,color-mix(in srgb,var(--accent) 7%,transparent),transparent)
+}
+#woa-ui .nb-orbit::before,#woa-ui .nb-orbit::after {
+  content:"";position:absolute;inset:9% 10% 11%;border-radius:50%;
+  border:1px solid var(--edge);pointer-events:none;z-index:-1
+}
+#woa-ui .nb-orbit::after {inset:13.5% 14.5% 15.5%;border-style:dashed;opacity:.52}
+#woa-ui .nb-core {
+  position:absolute;top:49%;left:50%;width:55%;transform:translate(-50%,-50%);
+  display:grid;justify-items:center;gap:1.6cqw;text-align:center;line-height:1.23;color:var(--ink);
+  text-wrap:balance;overflow-wrap:anywhere
+}
+#woa-ui .nb-core strong {font-size:clamp(1.1rem,5.35cqw,2rem);letter-spacing:-.026em;line-height:1.12}
+#woa-ui .nb-version {font-size:clamp(.8125rem,3.78cqw,1.38rem);color:var(--muted)}
+#woa-ui .nb-state {
+  border-radius:999px;background:var(--selection-fill);color:var(--selection-ink);
+  padding:.32em .77em;font-size:clamp(.8125rem,3.8cqw,1.38rem);font-weight:700
+}
+#woa-ui .nb-orbit button.nb-node.mb-button {
+  position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;
+  width:15.5%;aspect-ratio:1;min-width:44px;min-height:44px;gap:0;padding:0;border-radius:50%;
+  background:var(--surface);border:1px solid var(--edge);color:var(--ink);
+  box-shadow:0 .55cqw 1.9cqw rgb(37 57 92 / .09);
+  transition:background-color .15s,border-color .15s,box-shadow .15s
+}
+#woa-ui .nb-node[data-os=android] {left:50%;top:9%}
+#woa-ui .nb-node[data-os=windows] {left:88.04%;top:36.64%}
+#woa-ui .nb-node[data-os=linux] {left:73.51%;top:81.36%}
+#woa-ui .nb-node[data-os=googlebook] {left:26.49%;top:81.36%}
+#woa-ui .nb-node[data-os=hakios] {left:11.96%;top:36.64%}
+#woa-ui .nb-orbit .nb-node svg {width:6.35cqw;height:6.35cqw;min-width:21px;min-height:21px}
+#woa-ui .nb-node>span {
+  position:absolute;top:calc(100% + 2cqw);left:50%;transform:translateX(-50%);width:23cqw;
+  font-size:clamp(.8125rem,3.55cqw,1.27rem);line-height:1.12;font-weight:700;letter-spacing:-.02em;
+  text-align:center;white-space:normal;overflow-wrap:anywhere
+}
+#woa-ui .nb-node[data-os=googlebook]>span {width:6.2em;text-wrap:balance}
+#woa-ui .nb-orbit button.nb-node.nb-absent {border-style:dashed;box-shadow:none;color:var(--muted)}
+#woa-ui .nb-orbit .nb-absent svg {color:var(--muted);opacity:.68}
+#woa-ui .nb-orbit button.nb-node:hover {border-color:var(--strongedge);background:var(--hover)}
+#woa-ui .nb-orbit button.nb-node[aria-pressed=true] {
+  background:var(--selection-fill);border-color:var(--selection-ink);
+  box-shadow:0 0 0 .8cqw color-mix(in srgb,var(--accent) 8%,transparent)
+}
+#woa-ui .nb-orbit button.nb-node:focus-visible {outline:3px solid var(--accent);outline-offset:.85cqw}
+#woa-ui .nb-launch {display:flex;flex-direction:column;align-items:center;margin-top:clamp(1rem,3dvh,2.5rem)}
+#woa-ui .nb-launch .nb-action {
+  min-height:clamp(3.15rem,6.9dvh,4.25rem);min-width:clamp(12.5rem,26dvh,16.5rem);
+  gap:.7em;font-size:clamp(1.05rem,2.2dvh,1.4rem);font-weight:700;
+  background-image:linear-gradient(180deg,transparent 0%,#ffffff29 100%);
+  box-shadow:0 .4rem 1.2rem color-mix(in srgb,var(--accent) 14%,transparent)
+}
+#woa-ui .nb-action svg {width:1.34em;height:1.34em}
+#woa-ui .nb-launch .nb-details {margin-top:.23rem}
+#woa-ui .nb-variants:not(:empty) {display:flex;gap:.35rem;padding:.2rem;background:var(--iconbg);border-radius:1.5rem;margin-top:1rem}
+#woa-ui .nb-variants .nb-variant {background:transparent;font-size:.86rem;color:var(--muted)}
+#woa-ui .nb-variants .nb-variant[aria-pressed=true] {background:var(--surface);color:var(--ink);box-shadow:0 1px 4px #152c521f}
+#woa-ui .nb-summary {display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.2rem;margin-top:.85rem}
+#woa-ui .nb-summary strong {font-size:1.13rem}
+#woa-ui .nb-summary .mb-actions {align-items:stretch}
+#woa-ui .nb-instance {border-radius:999px;background:var(--iconbg);padding:.3rem .68rem;color:var(--muted);font-size:.84rem}
+@media(min-width:600px) {
+  #woa-ui .nb-launch .nb-details {position:absolute;top:.5rem;inset-inline-end:.65rem;margin:0}
+  #woa-ui .nb-orbit {width:min(100%,clamp(21rem,90dvh - 20rem,min(56dvh,37rem)))}
+  #woa-ui .nb-selector:has(.nb-variant) .nb-orbit {width:min(100%,clamp(20rem,90dvh - 24rem,min(56dvh,37rem)))}
+  #woa-ui .nb-selector {padding-block:.8rem 1.5rem}
+}
+@media(max-width:355px) {
+  #woa-ui .nb-node>span {font-size:.75rem}
+  #woa-ui .nb-node[data-os=windows]>span {width:5.1em}
+}
+@media(max-width:530px){
+  #woa-ui .nb-selector {padding:.95rem .35rem .7rem}
+  #woa-ui .nb-summary {padding:1rem;gap:.75rem}
+  #woa-ui .nb-summary .mb-actions {width:100%}
+  #woa-ui .nb-summary .mb-button {flex:1;padding-inline:.5rem}
+  #woa-ui .nb-core {width:51%}
+  #woa-ui .nb-node>span {top:calc(100% + 2.4cqw)}
+}
+@media(prefers-reduced-motion:reduce) {
+  #woa-ui .nb-orbit button.nb-node.mb-button {transition:none}
+}

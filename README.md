@@ -2,8 +2,15 @@
 
 Naboot is an Android companion for managing an existing Windows on ARM installation on the Xiaomi Pad 5 (nabu). Version 1.5.1 includes Live and Manual device readings, OS-colored storage bars, and updated launcher, widget, Wi‑Fi, and UEFI artwork.
 
+## Contribute
+
+For UI work, start with the [v61 web prototype](web-prototype/). Run `node web-prototype/serve.mjs` and open [the local preview](http://127.0.0.1:4361/preview/). No APK or device is required. See [CONTRIBUTING.md](CONTRIBUTING.md) for testing, branches and pull requests.
+
+## Project layout
+
 | Directory | Contents |
 | --- | --- |
+| [web-prototype](web-prototype/) | Browser simulation for UI/UX testing, maintained separately from the Android app |
 | [companion](companion/) | HTML, CSS, JavaScript, and localization for the app WebView |
 | [android/res](android/res/) | Android launcher and Quick Settings icon resources |
 | [android/native-reference](android/native-reference/) | Available Java helper sources for reviewing native behavior |
