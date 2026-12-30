@@ -1,0 +1,63 @@
+name: Build NABOOT preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web-prototype/**'
+      - '.github/workflows/preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: naboot-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main' && github.repository == 'Sntlln21/Naboot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the exact public revision
+        run: |
+          git init -q
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git fetch --depth=1 origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+
+      - name: Test and package both simulated screens
+        run: |
+          node --test web-prototype/test.mjs
+          node --input-type=module <<'NODE'
+          import {readFileSync, writeFileSync} from 'node:fs';
+          const read = name => readFileSync('web-prototype/dist/' + name + '/index.html', 'utf8');
+          const bundle = JSON.stringify({revision: process.env.GITHUB_SHA,
+            preview: read('preview'), widget: read('widget-preview')});
+          if (Buffer.byteLength(bundle) > 5 * 1024 * 1024) throw Error('Preview bundle exceeds 5 MiB');
+          writeFileSync(process.env.RUNNER_TEMP + '/bundle.json', bundle);
+          NODE
+
+      - name: Publish only the tested HTML to preview-build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            git fetch --depth=1 origin "$head"
+            git diff --quiet "$GITHUB_SHA" "$head" -- web-prototype .github/workflows/preview.yml || exit 0
+          fi
+          parent=()
+          if git ls-remote --exit-code origin refs/heads/preview-build > /dev/null; then
+            git fetch --depth=1 origin refs/heads/preview-build
+            parent=(-p "$(git rev-parse FETCH_HEAD)")
+          fi
+          blob=$(git hash-object -w "$RUNNER_TEMP/bundle.json")
+          tree=$(printf '100644 blob %s\tbundle.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" "${parent[@]}" -m "Preview from $GITHUB_SHA")
+          gh auth setup-git
+          git push origin "$commit:refs/heads/preview-build"
